@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>All Tasks | Navbar + To‑Do + API Quotes</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+
+    /* ---------- TASK 4: RESPONSIVE NAVBAR (global) ---------- */
+    .navbar {
+      background: #0f172a;
+      padding: 0.8rem 2rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .logo {
+      color: white;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .logo span {
+      color: #60a5fa;
+    }
+    .hamburger {
+      display: none;
+      font-size: 1.9rem;
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+    }
+    .nav-links {
+      display: flex;
+      list-style: none;
+      gap: 2rem;
+    }
+    .nav-links li {
+      color: #e2e8f0;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .nav-links li:hover {
+      color: #93c5fd;
+    }
+    @media (max-width: 720px) {
+      .navbar {
+        padding: 0.8rem 1.2rem;
+      }
+      .hamburger {
+        display: block;
+      }
+      .nav-links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+        padding: 1.2rem 0 0.8rem;
+      }
+      .nav-links.active {
+        display: flex;
+      }
+    }
+
+    /* ---------- main content (Tasks 5 & 6) ---------- */
+    .main-container {
+      max-width: 1280px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    /* card style for tasks */
+    .task-card {
+      background: white;
+      border-radius: 1.5rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .task-card:hover {
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.12);
+    }
+    .card-header {
+      background: #f8fafc;
+      padding: 1rem 1.5rem;
+      border-bottom: 2px solid #e2e8f0;
+    }
+    .card-header h2 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #1e293b;
+    }
+    .card-header p {
+      font-size: 0.75rem;
+      color: #475569;
+      margin-top: 0.2rem;
+    }
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    /* Task 5: To-Do styles */
+    .todo-input-row {
+      display: flex;
+      gap: 0.7rem;
+      margin-bottom: 1.5rem;
+    }
+    .todo-input-row input {
+      flex: 1;
+      padding: 0.7rem 1rem;
+      border-radius: 2rem;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      outline: none;
+    }
+    .todo-input-row input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+    .add-btn {
+      background: #3b82f6;
+      border: none;
+      padding: 0 1.3rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+    }
+    .task-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .task-item {
+      background: #f8fafc;
+      border-radius: 1rem;
+      padding: 0.6rem 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid #e2e8f0;
+    }
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      flex: 1;
+    }
+    .task-check {
+      width: 1.1rem;
+      height: 1.1rem;
+      cursor: pointer;
+      accent-color: #3b82f6;
+    }
+    .task-text {
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .completed .task-text {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+    .delete-btn {
+      background: #fee2e2;
+      border: none;
+      color: #dc2626;
+      padding: 0.2rem 0.8rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      font-size: 0.7rem;
+    }
+    .empty-msg {
+      text-align: center;
+      color: #94a3b8;
+      padding: 1.5rem 0;
+      font-style: italic;
+    }
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1rem;
+      font-size: 0.7rem;
+      color: #475569;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 0.8rem;
+    }
+    .clear-all {
+      background: none;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      font-size: 0.7rem;
+    }
+
+    /* Task 6: API Quote styles */
+    .quote-box {
+      background: #f1f5f9;
+      border-radius: 1.2rem;
+      padding: 1.3rem;
+      margin-bottom: 1.3rem;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .quote-text {
+      font-size: 1rem;
+      font-weight: 500;
+      line-height: 1.4;
+      color: #0f172a;
+      margin-bottom: 0.8rem;
+    }
+    .quote-author {
+      text-align: right;
+      font-size: 0.8rem;
+      color: #3b82f6;
+      font-weight: 500;
+    }
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      color: #3b82f6;
+    }
+    .spinner {
+      width: 1.1rem;
+      height: 1.1rem;
+      border: 2px solid #cbd5e1;
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .error-message {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 0.6rem;
+      border-radius: 0.8rem;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+    .fetch-btn {
+      background: #0f172a;
+      color: white;
+      border: none;
+      width: 100%;
+      padding: 0.7rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .fetch-btn:hover {
+      background: #1e293b;
+    }
+    .api-note {
+      font-size: 0.65rem;
+      text-align: center;
+      color: #64748b;
+      margin-top: 0.8rem;
+    }
+
+    @media (max-width: 800px) {
+      .main-container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TASK 4: RESPONSIVE NAVIGATION BAR (with hamburger toggle) -->
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="logo"><span>✦</span> TaskHub</div>
+    <button class="hamburger" id="hamburgerBtn" aria-label="menu">☰</button>
+    <ul class="nav-links" id="navMenu">
+      <li>Dashboard</li>
+      <li>Tasks</li>
+      <li>Quotes</li>
+      <li>Profile</li>
+    </ul>
+  </div>
+</nav>
+
+<div class="main-container">
+  
+  <!-- TASK 5: TO-DO LIST (localStorage) -->
+  <div class="task-card">
+    <div class="card-header">
+      <h2>✅ Task 5 · To-Do List Web App</h2>
+      <p>Add, delete, mark as completed · localStorage persistence</p>
+    </div>
+    <div class="card-body">
+      <div class="todo-input-row">
+        <input type="text" id="taskInput" placeholder="Write a task... (e.g., Buy milk)" autocomplete="off">
+        <button id="addTaskBtn" class="add-btn">+ Add</button>
+      </div>
+      <ul id="todoList" class="task-list">
+        <li class="empty-msg">✨ Your tasks will appear here</li>
+      </ul>
+      <div class="stats">
+        <span id="taskCounter">0 tasks</span>
+        <button id="clearAllBtn" class="clear-all">Clear all tasks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASK 6: API INTEGRATION (Quotes API) -->
+  <div class="task-card">
+    <div class="card-header">
+      <h2>📖 Task 6 · API Integration Project</h2>
+      <p>Fetch & display random quote | Loading · Error handling · DummyJSON</p>
+    </div>
+    <div class="card-body">
+      <div id="quoteContainer" class="quote-box">
+        <div class="loading">
+          <div class="spinner"></div>
+          <span>Loading quote...</span>
+        </div>
+      </div>
+      <button id="fetchQuoteBtn" class="fetch-btn">🔄 New Quote</button>
+      <div class="api-note">Powered by DummyJSON Quotes API (public, CORS enabled)</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ======================== TASK 4: HAMBURGER MENU TOGGLE ========================
+  (function navbarToggle() {
+    const hamburger = document.getElementById('hamburgerBtn');
+    const navMenu = document.getElementById('navMenu');
+    if (hamburger && navMenu) {
+      hamburger.addEventListener('click', () => {
+        navMenu.classList.toggle('active');
+      });
+      // close menu when clicking a link (mobile UX)
+      const links = navMenu.querySelectorAll('li');
+      links.forEach(link => {
+        link.addEventListener('click', () => {
+          if (window.innerWidth <= 720) navMenu.classList.remove('active');
+        });
+      });
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 720) navMenu.classList.remove('active');
+      });
+    }
+  })();
+
+  // ======================== TASK 5: TO-DO with localStorage ========================
+  (function todoModule() {
+    const taskInput = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addTaskBtn');
+    const todoList = document.getElementById('todoList');
+    const taskCounterSpan = document.getElementById('taskCounter');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+
+    let tasks = [];
+
+    function save() {
+      localStorage.setItem('task5_todos', JSON.stringify(tasks));
+    }
+
+    function load() {
+      const stored = localStorage.getItem('task5_todos');
+      tasks = stored ? JSON.parse(stored) : [];
+      render();
+    }
+
+    function render() {
+      todoList.innerHTML = '';
+      if (tasks.length === 0) {
+        todoList.innerHTML = '<li class="empty-msg">📭 No tasks yet. Add one above!</li>';
+        taskCounterSpan.innerText = '0 tasks';
+        return;
+      }
+      tasks.forEach(task => {
+        const li = document.createElement('li');
+        li.className = 'task-item';
+        if (task.completed) li.classList.add('completed');
+        li.innerHTML = `
+          <div class="task-left">
+            <input type="checkbox" class="task-check" ${task.completed ? 'checked' : ''}>
+            <span class="task-text">${escapeHtml(task.text)}</span>
+          </div>
+          <button class="delete-btn">Delete</button>
+        `;
+        const checkbox = li.querySelector('.task-check');
+        checkbox.addEventListener('change', (e) => {
+          task.completed = e.target.checked;
+          save();
+          render();
+        });
+        const delBtn = li.querySelector('.delete-btn');
+        delBtn.addEventListener('click', () => {
+          tasks = tasks.filter(t => t.id !== task.id);
+          save();
+          render();
+        });
+        todoList.appendChild(li);
+      });
+      const pending = tasks.filter(t => !t.completed).length;
+      taskCounterSpan.innerText = `${pending} pending · ${tasks.length} total`;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+      });
+    }
+
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (!text) return alert('Please enter a task');
+      tasks.push({ id: Date.now(), text: text, completed: false });
+      save();
+      render();
+      taskInput.value = '';
+      taskInput.focus();
+    }
+
+    function clearAll() {
+      if (!tasks.length) return;
+      if (confirm('Delete all tasks permanently?')) {
+        tasks = [];
+        save();
+        render();
+      }
+    }
+
+    addBtn.addEventListener('click', addTask);
+    clearAllBtn.addEventListener('click', clearAll);
+    taskInput.addEventListener('keypress', (e) => e.key === 'Enter' && addTask());
+    load();
+  })();
+
+  // ======================== TASK 6: API INTEGRATION (Quotes) ========================
+  (function quoteModule() {
+    const quoteContainer = document.getElementById('quoteContainer');
+    const fetchBtn = document.getElementById('fetchQuoteBtn');
+
+    function setLoading() {
+      quoteContainer.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <span>Fetching wisdom...</span>
+        </div>
+      `;
+    }
+
+    function displayError(msg) {
+      quoteContainer.innerHTML = `<div class="error-message">⚠️ ${msg}<br><span style="font-size:0.7rem;">Click "New Quote" to retry</span></div>`;
+    }
+
+    function displayQuote(quoteText, author) {
+      quoteContainer.innerHTML = `
+        <div>
+          <div class="quote-text">“${escapeHtml(quoteText)}”</div>
+          <div class="quote-author">— ${escapeHtml(author) || 'Anonymous'}</div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+      });
+    }
+
+    async function fetchRandomQuote() {
+      setLoading();
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch('https://dummyjson.com/quotes/random', { signal: controller.signal });
+        clearTimeout(timeoutId);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.quote) {
+          displayQuote(data.quote, data.author || 'Unknown');
+        } else {
+          throw new Error('Invalid format');
+        }
+      } catch (err) {
+        console.error(err);
+        displayError('Failed to load quote. Check your connection.');
+      }
+    }
+
+    fetchRandomQuote();
+    fetchBtn.addEventListener('click', fetchRandomQuote);
+  })();
+</script>
+</body>
+</html>
